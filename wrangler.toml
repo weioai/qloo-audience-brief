@@ -1,0 +1,40 @@
+name = "weio-audience-brief"
+main = "src/worker.mjs"
+compatibility_date = "2026-09-01"
+
+[vars]
+MODE = "fixtures"       # "fixtures" (hand-written, labelled samples) or "live" (real Qloo calls)
+LLM_MODE = "recorded"   # "recorded" | "template" | "workers-ai" (workers-ai also needs WORKERS_AI_APPROVED, see below)
+REPO_URL = "https://github.com/weioai/qloo-audience-brief"   # footer link (https only)
+
+# ---------------------------------------------------------------------------
+# Enabling live mode (not enabled on any deployment yet):
+#   1. Store an authorized Qloo hackathon key as a secret (never in this file):
+#        wrangler secret put QLOO_API_KEY
+#   2. Add a rate limiter. Any request that can cost Qloo quota or model usage
+#      is refused with 503 unless the RATE_LIMITER binding exists (it fails
+#      closed). The namespace_id is any integer string unique to your account;
+#      the period must be 10 or 60 seconds; counters are per Cloudflare
+#      location, so this is a rate limit, not a daily ceiling:
+#        [[ratelimits]]
+#        name = "RATE_LIMITER"
+#        namespace_id = "1001"
+#        [ratelimits.simple]
+#        limit = 10
+#        period = 60
+#      Optionally cap total traffic with a second binding named
+#      GLOBAL_RATE_LIMITER (its own namespace_id and limit).
+#   3. Set MODE = "live" and keep LLM_MODE = "template" in [vars] above.
+#   MODE = "live" without QLOO_API_KEY answers every brief request with 503;
+#   it never falls back to fixtures. LLM_MODE = "recorded" is ignored in live
+#   mode (recorded narratives describe fixture data) and becomes "template".
+#
+# Workers AI (optional, off by default):
+#   LLM_MODE = "workers-ai" calls a model from inside the Worker through an
+#   [ai] binding. Do that only if your organisation's model policy allows this
+#   route, and record that decision by also setting WORKERS_AI_APPROVED = "yes"
+#   in [vars]. Without that flag the Worker ignores workers-ai and uses the
+#   template. It also needs the RATE_LIMITER binding.
+#        [ai]
+#        binding = "AI"
+# ---------------------------------------------------------------------------
