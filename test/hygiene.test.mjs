@@ -33,9 +33,9 @@ test("nothing shipped mentions internal infrastructure, accounts or the contest"
   }
 });
 
-test("README names no hosts other than the demo host and its repository", () => {
+test("README names no hosts other than localhost and its repository", () => {
   const hosts = new Set([...read("README.md").matchAll(/https?:\/\/([^/\s)'"`]+)/g)].map((m) => m[1].replace(/[.,;:]+$/, "")));
-  assert.deepEqual([...hosts].sort(), ["audience-brief.weio.ai", "github.com"]);
+  assert.deepEqual([...hosts].sort(), ["github.com", "localhost:8787"]);
   for (const m of read("README.md").matchAll(/https?:\/\/github\.com\/[^\s)'"`]*/g)) assert.equal(m[0].replace(/[.,]$/, ""), "https://github.com/weioai/qloo-audience-brief");
 });
 
@@ -73,16 +73,16 @@ test("README carries the required honest-status and AI-built statements", () => 
   const text = read("README.md");
   assert.ok(text.includes("Live Qloo calls are implemented from Qloo's public documentation, but they have never been run against the real Qloo API"));
   assert.ok(text.includes("Weio does not hold an authorized Qloo hackathon API key yet"));
-  assert.ok(text.includes("The hosted demo at https://audience-brief.weio.ai runs on labelled fixture data until Weio holds a key; live mode is not switched on there."));
+  assert.ok(text.includes("There is no hosted demo any more. A copy you deploy yourself starts in fixtures mode, on labelled fixture data."));
   assert.ok(text.includes("Built by AI: this project was designed and written by AI agents (Anthropic Claude and OpenAI Codex) working for Weio, Inc.; a human owner is accountable for it. Not affiliated with or endorsed by Qloo."));
   assert.ok(/original Python scaffold[^.]*OpenAI Codex agent/.test(text) && /Anthropic Claude agent ported/.test(text));
   assert.ok(text.includes("Not affiliated with Qloo"));
   assert.ok(/Build dates: all of the code[^.]*October 2026/.test(text));
 });
 
-test("README describes the hosted demo as fixtures-only and hardcodes no repository in the Worker", () => {
+test("README says the hosted demo is switched off and hardcodes no repository in the Worker", () => {
   const text = read("README.md");
-  assert.match(text, /Hosted demo \(fixtures mode\): https:\/\/audience-brief\.weio\.ai\./);
+  assert.match(text, /\*\*The hosted demo is switched off\.\*\*/);
   assert.ok(!/live mode is (on|enabled) on the hosted demo/i.test(text));
   for (const f of srcFiles) {
     assert.ok(!/github\.com\/weioai/.test(read(`src/${f}`)), `${f} hardcodes the repository; it comes from REPO_URL`);
