@@ -1,5 +1,7 @@
 # Taste-Context Brief (built on Qloo)
 
+> **The hosted demo is switched off.** We tested `audience-brief.weio.ai` on December 30, 2026: its start page shows only our company name, `/mcp` answers "410 Gone", and `/api/brief` refuses the request (405). The source code is still here, and you can run your own copy: see [Deploy](#deploy).
+
 A tool that turns a small local business's **public site summary** plus a few **cultural seed terms** into a taste-context brief. In live mode Qloo supplies cross-domain taste entities (music, film and TV, brands, places) for those seeds; messaging ideas are written from them, **every one labelled as an inference**. In fixtures mode the entities are hand-written samples and are labelled as such everywhere.
 
 It is an agentic tool: an MCP server that any MCP-capable agent can call, wrapping a fixed, deterministic tool pipeline. It is not itself an autonomous agent: the model never chooses a Qloo call and never reacts to Qloo results (in the default recorded mode no model runs at all).
@@ -12,7 +14,7 @@ It is one Cloudflare Worker with three interfaces:
 | JSON API | `GET /api/scenarios`, `POST /api/brief`, `GET /healthz` |
 | MCP server (Streamable HTTP) | `POST /mcp` |
 
-Hosted demo (fixtures mode): https://audience-brief.weio.ai. Source: https://github.com/weioai/qloo-audience-brief. The examples below use `$BASE`: set it to the hosted demo or to your own deployment (for example the address `wrangler dev` prints).
+Source: https://github.com/weioai/qloo-audience-brief. The examples below use `$BASE`: set it to the address of your own copy (for example the one `wrangler dev` prints).
 
 Not affiliated with or endorsed by Qloo. The package, Worker and MCP tool ids (`qloo-audience-brief`, `weio-audience-brief`, `audience_brief`) are historical identifiers kept stable. The product name avoids leading with Qloo's name (it would suggest a Qloo product) and avoids the word "audience" (this tool makes no claims about anyone's audience).
 
@@ -20,7 +22,7 @@ Not affiliated with or endorsed by Qloo. The package, Worker and MCP tool ids (`
 
 Live Qloo calls are implemented from Qloo's public documentation, but they have never been run against the real Qloo API: Weio does not hold an authorized Qloo hackathon API key yet. They are tested against a fake `fetch`, and the request path (including the no-redirect rule) was smoke-tested on a local `workerd` build against local stub servers, not against Qloo.
 
-The hosted demo at https://audience-brief.weio.ai runs on labelled fixture data until Weio holds a key; live mode is not switched on there.
+There is no hosted demo any more. A copy you deploy yourself starts in fixtures mode, on labelled fixture data.
 
 In fixtures mode every Qloo response is a hand-written sample in Qloo's documented response format. All named entities are fictional (for example "Example Ramen Bar (fixture)"), every entity id contains `fixture`, and every response says `data_source: "fixture"` and carries the fixture note, both at the top level and inside `brief.qloo_facts`. Fixture output never says that Qloo supplied anything. Nothing is invented for custom input: the fixture layer answers only for the three built-in scenarios and otherwise answers `409`.
 
@@ -52,7 +54,7 @@ Open the page, pick a sample business, and read the facts table, the narrative (
 ### JSON API
 
 ```sh
-BASE=https://audience-brief.weio.ai   # hosted demo (fixtures mode), or your own deployment's URL
+BASE=http://localhost:8787   # the address `wrangler dev` prints, or your own deployment's URL
 
 # built-in sample inputs
 curl -s $BASE/api/scenarios
@@ -89,14 +91,14 @@ Claude Code:
 claude mcp add --transport http audience-brief $BASE/mcp
 ```
 
-Generic client configuration for clients that support remote HTTP servers (this is the hosted demo; use your own host if you deploy it yourself):
+Generic client configuration for clients that support remote HTTP servers (this is a local copy; use your own host if you deploy it):
 
 ```json
 {
   "mcpServers": {
     "audience-brief": {
       "type": "http",
-      "url": "https://audience-brief.weio.ai/mcp"
+      "url": "http://localhost:8787/mcp"
     }
   }
 }
@@ -109,7 +111,7 @@ Clients that only speak stdio can bridge with a remote-MCP proxy such as `mcp-re
   "mcpServers": {
     "audience-brief": {
       "command": "npx",
-      "args": ["mcp-remote", "https://audience-brief.weio.ai/mcp"]
+      "args": ["mcp-remote", "http://localhost:8787/mcp"]
     }
   }
 }
@@ -203,6 +205,7 @@ src/page.mjs            HTML page and /app.js
 
 ```sh
 npm install --global wrangler   # or: npx wrangler
+wrangler dev                    # try it on your own machine first
 wrangler deploy                 # fixtures mode, no secrets needed
 ```
 
